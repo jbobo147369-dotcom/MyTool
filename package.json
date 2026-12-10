@@ -1,6 +1,6 @@
 {
   "name": "my-electron-tool",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Electron 主界面与多子界面模块化桌面应用",
   "main": "src/main/index.js",
   "scripts": {
@@ -23,7 +23,7 @@
         "owner": "jbobo147369-dotcom",
         "repo": "MyTool",
         "releaseType": "release",
-        "private": true
+        "private": false
       }
     ],
     "win": {

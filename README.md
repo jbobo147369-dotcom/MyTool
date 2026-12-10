@@ -61,13 +61,11 @@ npm start
 
 ## 检查更新与发布（GitHub Releases）
 
-项目默认使用私有仓库 [jbobo147369-dotcom/MyTool](https://github.com/jbobo147369-dotcom/MyTool) 作为更新源。Windows 安装版首次启动即可使用该地址。
+1. 从 [MyTool Releases](https://github.com/jbobo147369-dotcom/MyTool/releases/latest) 下载 Windows x64 安装包并安装。
+2. 在应用左下角点击版本号，打开「检查更新」。安装版支持启动时检查、后台下载和确认后重启安装。更新源默认指向公开发布页，客户端无需 GitHub 令牌。
+3. 如果之前安装的是按私有仓库配置的 `v1.0.0`，可以直接下载最新版安装包覆盖安装。
 
-1. 在有仓库访问权限的电脑上登录 GitHub，从 [Releases](https://github.com/jbobo147369-dotcom/MyTool/releases/latest) 下载对应的 Windows 安装包。
-2. 在 GitHub 生成仅限 `MyTool`、具有 `Contents: Read-only` 权限的细粒度访问令牌。在 Windows「编辑帐户的环境变量」中添加用户变量 `GH_TOKEN`，值设为该令牌，然后彻底退出并重新启动 MyTool。发布用令牌应与客户端只读令牌分开管理。
-3. 在应用左下角点击版本号，打开「检查更新」。安装版支持启动时检查、后台下载和确认后重启安装。开发版可查询版本和更新说明。
-
-发布新版本时，先提升 `package.json` 和 `package-lock.json` 中的版本号，再运行 `npm ci` 和 `npm run build:win`。将 `dist` 中同一次构建生成的 `.exe`、`.exe.blockmap` 和 `latest.yml` 上传到与版本对应的正式 GitHub Release，例如 `v1.0.1`。使用有发布权限的令牌时，也可通过 `npm run publish:win` 完成打包和上传。令牌通过环境提供。
+发布新版本时，先提升 `package.json` 和 `package-lock.json` 中的版本号，再运行 `npm ci` 和 `npm run build:win`。将 `dist` 中同一次构建生成的 `.exe`、`.exe.blockmap` 和 `latest.yml` 上传到与版本对应的正式 GitHub Release。使用有发布权限的令牌时，也可通过 `npm run publish:win` 完成打包和上传。发布令牌通过环境提供。
 
 ## 如何扩展
 
