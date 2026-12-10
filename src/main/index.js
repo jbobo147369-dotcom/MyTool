@@ -4,12 +4,12 @@ const {
   MENU_GROUPS,
   SUBPAGES,
   getMainPagePath,
-  getUpdateDialogPath,
   getSubpageById,
   getSubpageHtmlPath,
   registerSubpageMainFeatures,
 } = require('./subpages');
 const { registerCommonMainFeatures } = require('../features/main');
+const { startAutomaticUpdates } = require('../features/main/updater');
 const { createStateStore } = require('./state-store');
 
 const ASSETS_DIR = path.join(__dirname, '..', 'assets');
@@ -17,10 +17,8 @@ const APP_ICON_PATH = path.join(ASSETS_DIR, process.platform === 'win32' ? 'icon
 const APP_PNG_ICON_PATH = path.join(ASSETS_DIR, 'icon.png');
 
 let mainWindow = null;
-let updateWindow = null;
 let appTray = null;
 let appStateStore = null;
-let updaterService = null;
 let activeSubpageId = SUBPAGES[0]?.id || null;
 const APP_THEME = 'light'; // 固定主题：以白色为主，淡蓝色作为点缀
 
@@ -154,6 +152,7 @@ function getAppStateSnapshot() {
     })),
     subpages: SUBPAGES.map(mapSubpageState),
     activeSubpageId,
+    version: app.getVersion(),
     theme: APP_THEME,
   };
 }
@@ -162,9 +161,6 @@ function getAllWebContents() {
   const targets = [];
   if (mainWindow && !mainWindow.isDestroyed()) {
     targets.push(mainWindow.webContents);
-  }
-  if (updateWindow && !updateWindow.isDestroyed()) {
-    targets.push(updateWindow.webContents);
   }
   for (const view of embeddedViews.values()) {
     if (view.webContents && !view.webContents.isDestroyed()) {
@@ -346,96 +342,6 @@ function openSubpageInStandaloneWindow(subpageId) {
   return { ok: true, reused: false };
 }
 
-function openUpdateDialogWindow(options = {}) {
-  const checkNow = Boolean(options?.checkNow);
-
-  if (updateWindow && !updateWindow.isDestroyed()) {
-    if (updateWindow.isMinimized()) updateWindow.restore();
-    updateWindow.show();
-    updateWindow.focus();
-    if (checkNow && updaterService) {
-      updaterService.checkForUpdates({ silent: false });
-    }
-    return updateWindow;
-  }
-
-  const hasParent = Boolean(mainWindow && !mainWindow.isDestroyed());
-  updateWindow = new BrowserWindow({
-    width: 492,
-    height: 590,
-    resizable: false,
-    minimizable: false,
-    maximizable: false,
-    center: true,
-    parent: hasParent ? mainWindow : undefined,
-    title: '检查更新 - MyTool',
-    icon: getWindowIcon(),
-    backgroundColor: getThemeBackground(),
-    titleBarStyle: 'hidden',
-    autoHideMenuBar: true,
-    webPreferences: {
-      preload: getPreloadPath(),
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: false,
-    },
-  });
-
-  updateWindow.loadFile(getUpdateDialogPath(), {
-    query: {
-      mode: 'dialog',
-      theme: APP_THEME,
-    },
-  });
-
-  updateWindow.webContents.once('did-finish-load', () => {
-    if (checkNow && updaterService) {
-      updaterService.checkForUpdates({ silent: false });
-    }
-  });
-
-  updateWindow.on('closed', () => {
-    updateWindow = null;
-  });
-
-  return updateWindow;
-}
-
-function getTrayUpdateMenuItem() {
-  const snapshot = updaterService ? updaterService.getSnapshot() : null;
-  const status = snapshot?.status || 'idle';
-  const nextVer = snapshot?.updateInfo?.version ? `v${snapshot.updateInfo.version}` : '';
-
-  let label = '检查更新...';
-  let checkNow = true;
-
-  if (status === 'checking') {
-    label = '正在检查更新...';
-    checkNow = false;
-  } else if (status === 'downloading') {
-    const pct = Math.round(snapshot?.progress?.percent || 0);
-    label = `正在下载更新 (${pct}%)...`;
-    checkNow = false;
-  } else if (status === 'downloaded') {
-    label = nextVer ? `重启并安装更新 (${nextVer})` : '重启并安装更新';
-    checkNow = false;
-  } else if (status === 'available' && nextVer) {
-    label = `发现新版本 (${nextVer})...`;
-    checkNow = false;
-  }
-
-  return {
-    label,
-    click: () => {
-      if (mainWindow && !mainWindow.isDestroyed()) {
-        if (mainWindow.isMinimized()) mainWindow.restore();
-        mainWindow.show();
-      }
-      openUpdateDialogWindow({ checkNow });
-    },
-  };
-}
-
 function buildTrayContextMenu() {
   return Menu.buildFromTemplate([
     {
@@ -469,7 +375,6 @@ function buildTrayContextMenu() {
           : [{ label: '暂无子界面', enabled: false }],
     })),
     { type: 'separator' },
-    getTrayUpdateMenuItem(),
     {
       label: '退出 MyTool',
       click: () => app.quit(),
@@ -477,22 +382,12 @@ function buildTrayContextMenu() {
   ]);
 }
 
-function refreshTrayMenu() {
-  if (!appTray) return;
-  appTray.setContextMenu(buildTrayContextMenu());
-  const snapshot = updaterService ? updaterService.getSnapshot() : null;
-  if (snapshot?.status === 'downloaded' && snapshot?.updateInfo?.version) {
-    appTray.setToolTip(`MyTool - 新版本 v${snapshot.updateInfo.version} 已就绪`);
-  } else {
-    appTray.setToolTip(`MyTool v${app.getVersion()}`);
-  }
-}
-
 function createAppTray() {
   if (appTray) return;
   const trayIcon = getWindowIcon().resize({ width: 16, height: 16 });
   appTray = new Tray(trayIcon);
-  refreshTrayMenu();
+  appTray.setContextMenu(buildTrayContextMenu());
+  appTray.setToolTip('MyTool v' + app.getVersion());
   appTray.on('click', () => {
     if (!mainWindow || mainWindow.isDestroyed()) return;
     if (mainWindow.isMinimized()) mainWindow.restore();
@@ -549,9 +444,6 @@ function createMainWindow() {
     if (activeSubpageId) {
       mountSubpage(activeSubpageId);
     }
-    if (updaterService) {
-      updaterService.scheduleStartupCheck(4000);
-    }
   });
 
   mainWindow.on('closed', () => {
@@ -568,21 +460,7 @@ function createMainWindow() {
 }
 
 function registerIpcHandlers() {
-  const commonServices = registerCommonMainFeatures(ipcMain, resolveSenderContext, {
-    updater: {
-      stateStore: getStateStore(),
-      getAllWebContents,
-      onOpenWindow: (options) => openUpdateDialogWindow(options),
-      onStateUpdated: () => refreshTrayMenu(),
-      onUpdateDownloaded: () => {
-        refreshTrayMenu();
-        if (mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible() && !mainWindow.isMinimized()) {
-          openUpdateDialogWindow({ checkNow: false });
-        }
-      },
-    },
-  });
-  updaterService = commonServices.updaterService;
+  registerCommonMainFeatures(ipcMain, resolveSenderContext);
   registerSubpageMainFeatures(ipcMain);
 
   ipcMain.handle('app:get-state', () => getAppStateSnapshot());
@@ -682,6 +560,7 @@ app.whenReady().then(() => {
   registerIpcHandlers();
   createMainWindow();
   createAppTray();
+  void startAutomaticUpdates();
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
@@ -692,13 +571,6 @@ app.whenReady().then(() => {
 
 app.on('before-quit', () => {
   persistActiveSubpageId(activeSubpageId);
-  if (updaterService) {
-    updaterService.dispose();
-  }
-  if (updateWindow && !updateWindow.isDestroyed()) {
-    updateWindow.destroy();
-    updateWindow = null;
-  }
   if (appTray) {
     appTray.destroy();
     appTray = null;

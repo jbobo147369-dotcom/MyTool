@@ -97,10 +97,6 @@ function getMainPagePath() {
   return path.join(PAGES_ROOT, 'main-window', 'index.html');
 }
 
-function getUpdateDialogPath() {
-  return path.join(PAGES_ROOT, 'update-dialog', 'index.html');
-}
-
 function getSubpageById(id) {
   return SUBPAGES.find((page) => page.id === id) || null;
 }
@@ -132,7 +128,6 @@ module.exports = {
   SUBPAGES,
   PAGES_ROOT,
   getMainPagePath,
-  getUpdateDialogPath,
   getSubpageById,
   getSubpageHtmlPath,
   registerSubpageMainFeatures,

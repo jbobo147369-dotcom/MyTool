@@ -12,15 +12,11 @@ const btnAlwaysOnTop = document.getElementById('btnAlwaysOnTop');
 const btnWinMin = document.getElementById('btnWinMin');
 const btnWinMax = document.getElementById('btnWinMax');
 const btnWinClose = document.getElementById('btnWinClose');
-const btnCheckUpdate = document.getElementById('btnCheckUpdate');
 const appVersionText = document.getElementById('appVersionText');
-const updateActionText = document.getElementById('updateActionText');
-const updateStatusDot = document.getElementById('updateStatusDot');
 const iconMaximize = btnWinMax.querySelector('.icon-maximize');
 const iconRestore = btnWinMax.querySelector('.icon-restore');
 
 let isSidebarVisible = true;
-let currentUpdaterState = null;
 let currentState = {
   menuGroups: [],
   subpages: [],
@@ -194,53 +190,6 @@ function syncAlwaysOnTopButton(isAlwaysOnTop) {
   btnAlwaysOnTop.setAttribute('aria-label', btnAlwaysOnTop.title);
 }
 
-function renderUpdaterFooter(updaterState) {
-  if (!updaterState) return;
-  currentUpdaterState = updaterState;
-
-  const status = updaterState.status || 'idle';
-  const currentVer = updaterState.currentVersion || '1.0.0';
-  const nextVer = updaterState.updateInfo?.version ? `v${updaterState.updateInfo.version}` : '';
-  const pct = Math.round(updaterState.progress?.percent || 0);
-
-  appVersionText.textContent = `v${currentVer}`;
-
-  btnCheckUpdate.classList.remove('is-checking', 'has-update', 'is-ready', 'is-error');
-  updateStatusDot.classList.add('hidden');
-
-  if (status === 'checking') {
-    btnCheckUpdate.classList.add('is-checking');
-    updateActionText.textContent = '检查中...';
-    btnCheckUpdate.title = '正在连接 GitHub Releases 检查更新';
-  } else if (status === 'downloading') {
-    btnCheckUpdate.classList.add('has-update');
-    updateStatusDot.classList.remove('hidden');
-    updateActionText.textContent = `下载 ${pct}%`;
-    btnCheckUpdate.title = `正在后台下载 ${nextVer || '新版本'}（${pct}%），点击查看详情`;
-  } else if (status === 'downloaded') {
-    btnCheckUpdate.classList.add('is-ready');
-    updateStatusDot.classList.remove('hidden');
-    updateActionText.textContent = '重启更新';
-    btnCheckUpdate.title = `新版本 ${nextVer} 已下载完成，点击确认重启并覆盖安装`;
-  } else if (status === 'available') {
-    btnCheckUpdate.classList.add('has-update');
-    updateStatusDot.classList.remove('hidden');
-    updateActionText.textContent = nextVer ? `有更新 ${nextVer}` : '发现新版本';
-    btnCheckUpdate.title = `发现新版本 ${nextVer}，点击查看更新日志`;
-  } else if (status === 'error') {
-    btnCheckUpdate.classList.add('is-error');
-    updateStatusDot.classList.remove('hidden');
-    updateActionText.textContent = '检查失败';
-    btnCheckUpdate.title = updaterState.error || '更新检查失败，点击重试或查看设置';
-  } else if (status === 'unconfigured') {
-    updateActionText.textContent = '配置更新';
-    btnCheckUpdate.title = '尚未配置 GitHub 仓库，点击打开更新设置';
-  } else {
-    updateActionText.textContent = '检查更新';
-    btnCheckUpdate.title = `当前版本 v${currentVer}，点击检查更新`;
-  }
-}
-
 function syncExpandedDefaults(state) {
   const groups = state.menuGroups || [];
   groups.forEach((group) => {
@@ -409,6 +358,7 @@ function renderSidebarNav(state) {
 
 function applyState(state) {
   currentState = state;
+  appVersionText.textContent = 'v' + state.version;
   window.CommonFeatures.theme.applyTheme();
   renderSidebarNav(state);
   requestAnimationFrame(reportInsets);
@@ -468,33 +418,19 @@ btnWinClose.addEventListener('click', () => {
   window.electronAPI.windowControl.close();
 });
 
-btnCheckUpdate.addEventListener('click', () => {
-  const status = currentUpdaterState?.status || 'idle';
-  const configured = Boolean(currentUpdaterState?.repo?.configured);
-  const shouldAutoCheck =
-    configured && (status === 'idle' || status === 'not-available' || status === 'error');
-  window.commonFeatures.updater.openWindow({ checkNow: shouldAutoCheck });
-});
-
 async function bootstrap() {
-  const [state, isMaximized, isAlwaysOnTop, updaterState] = await Promise.all([
+  const [state, isMaximized, isAlwaysOnTop] = await Promise.all([
     window.electronAPI.getState(),
     window.electronAPI.windowControl.isMaximized(),
     window.electronAPI.windowControl.isAlwaysOnTop(),
-    window.commonFeatures.updater.getState(),
   ]);
 
   syncMaximizeButton(isMaximized);
   syncAlwaysOnTopButton(isAlwaysOnTop);
-  renderUpdaterFooter(updaterState);
   applyState(state);
 
   window.electronAPI.onStateChanged((nextState) => {
     applyState(nextState);
-  });
-
-  window.commonFeatures.updater.onStateChanged((nextUpdaterState) => {
-    renderUpdaterFooter(nextUpdaterState);
   });
 
   window.electronAPI.onToggleSidebar(() => {

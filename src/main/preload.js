@@ -84,18 +84,5 @@ contextBridge.exposeInMainWorld('commonFeatures', {
   system: {
     getInfo: () => ipcRenderer.invoke('feature:system:info'),
   },
-  updater: {
-    getState: () => ipcRenderer.invoke('feature:updater:get-state'),
-    checkForUpdates: (options) => ipcRenderer.invoke('feature:updater:check', options),
-    downloadUpdate: () => ipcRenderer.invoke('feature:updater:download'),
-    quitAndInstall: () => ipcRenderer.invoke('feature:updater:install'),
-    updateSettings: (payload) => ipcRenderer.invoke('feature:updater:update-settings', payload),
-    openReleasesPage: (url) => ipcRenderer.invoke('feature:updater:open-releases', url),
-    openWindow: (options) => ipcRenderer.invoke('feature:updater:open-window', options),
-    onStateChanged: (callback) => {
-      const listener = (_event, state) => callback(state);
-      ipcRenderer.on('feature:updater:state-changed', listener);
-      return () => ipcRenderer.removeListener('feature:updater:state-changed', listener);
-    },
-  },
+
 });

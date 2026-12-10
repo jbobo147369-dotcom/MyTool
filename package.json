@@ -1,6 +1,6 @@
 {
   "name": "my-electron-tool",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Electron 主界面与多子界面模块化桌面应用",
   "main": "src/main/index.js",
   "scripts": {

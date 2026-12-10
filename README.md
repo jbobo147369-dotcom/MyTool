@@ -37,7 +37,6 @@
         │   ├── index.html
         │   ├── styles.css
         │   └── renderer.js
-        ├── update-dialog/           # 检查更新弹窗界面（独立文件夹）
         │   ├── index.html
         │   ├── styles.css
         │   └── renderer.js
@@ -59,11 +58,11 @@ npm install
 npm start
 ```
 
-## 检查更新与发布（GitHub Releases）
+## 自动更新与发布（GitHub Releases）
 
 1. 从 [MyTool Releases](https://github.com/jbobo147369-dotcom/MyTool/releases/latest) 下载 Windows x64 安装包并安装。
-2. 在应用左下角点击版本号，打开「检查更新」。安装版支持启动时检查、后台下载和确认后重启安装。更新源默认指向公开发布页，客户端无需 GitHub 令牌。
-3. 如果之前安装的是按私有仓库配置的 `v1.0.0`，可以直接下载最新版安装包覆盖安装。
+2. 安装版启动时自动检查正式版本，发现新版后在后台下载。下载完成后，正常退出 MyTool 即可自动安装，下次启动使用新版。更新源是公开的 GitHub 仓库，应用无需登录或填写令牌。
+3. `v1.0.1` 用户首次迁移可以从原来的更新窗口安装 `v1.0.2`，也可以下载安装包覆盖安装。
 
 发布新版本时，先提升 `package.json` 和 `package-lock.json` 中的版本号，再运行 `npm ci` 和 `npm run build:win`。将 `dist` 中同一次构建生成的 `.exe`、`.exe.blockmap` 和 `latest.yml` 上传到与版本对应的正式 GitHub Release。使用有发布权限的令牌时，也可通过 `npm run publish:win` 完成打包和上传。发布令牌通过环境提供。
 
