@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;"
+  />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>计算器 - 子界面</title>
+  <link rel="icon" href="../../assets/icon.ico" />
+  <link rel="stylesheet" href="../../features/renderer/common.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="calc-app">
+    <!-- 主工作区 -->
+    <main class="calc-workspace" id="calcWorkspace">
+      <!-- 左右可调宽度 + 上下可调高度的多行输入输出区 -->
+      <section class="io-split-container" id="ioSplitContainer" aria-label="表达式输入与结果输出">
+        <div class="io-pane io-input-pane" id="ioInputPane">
+          <textarea
+            id="exprInput"
+            class="io-textarea"
+            spellcheck="false"
+            autocomplete="off"
+            placeholder="左侧输入：每行一个表达式"
+          ></textarea>
+        </div>
+
+        <div
+          class="io-splitter"
+          id="ioSplitter"
+          role="separator"
+          aria-orientation="vertical"
+          title="左右拖动调节输入/输出框宽度（双击重置）"
+        >
+          <span class="splitter-grip"></span>
+        </div>
+
+        <div class="io-pane io-output-pane" id="ioOutputPane">
+          <div class="io-output-placeholder" id="outputPlaceholder">右侧结果：按行对应</div>
+          <div class="io-output-lines" id="exprOutput" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- 上下拖动调节输入输出框高度的分割条 -->
+      <div
+        class="io-v-splitter"
+        id="ioVSplitter"
+        role="separator"
+        aria-orientation="horizontal"
+        title="上下拖动调节输入/输出框高度（双击恢复默认高度）"
+      >
+        <span class="v-splitter-grip"></span>
+      </div>
+
+      <!-- 图1位置调整：位于输入/输出框下方的精简操作栏（含图2同款键盘/位翻转切换） -->
+      <div class="io-action-bar">
+        <div class="view-mode-tabs" role="tablist" aria-label="计算器下方视图切换">
+          <button
+            type="button"
+            class="view-tab active"
+            id="btnViewKeypad"
+            role="tab"
+            aria-selected="true"
+            title="标准科学与程序员键盘"
+          >
+            <svg class="tab-svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <rect x="2.5" y="2.5" width="2.4" height="2.4" rx="0.6" />
+              <rect x="6.8" y="2.5" width="2.4" height="2.4" rx="0.6" />
+              <rect x="11.1" y="2.5" width="2.4" height="2.4" rx="0.6" />
+              <rect x="2.5" y="6.8" width="2.4" height="2.4" rx="0.6" />
+              <rect x="6.8" y="6.8" width="2.4" height="2.4" rx="0.6" />
+              <rect x="11.1" y="6.8" width="2.4" height="2.4" rx="0.6" />
+              <rect x="2.5" y="11.1" width="2.4" height="2.4" rx="0.6" />
+              <rect x="6.8" y="11.1" width="2.4" height="2.4" rx="0.6" />
+              <rect x="11.1" y="11.1" width="2.4" height="2.4" rx="0.6" />
+            </svg>
+            <span>键盘</span>
+          </button>
+          <button
+            type="button"
+            class="view-tab"
+            id="btnToggleBits"
+            role="tab"
+            aria-selected="false"
+            title="切换到 64/32/16/8 位交互式 Bit 翻转面板"
+          >
+            <svg class="tab-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="4.5" cy="4.2" r="1.5" stroke="currentColor" stroke-width="1.3" />
+              <circle cx="11.5" cy="4.2" r="1.5" fill="currentColor" />
+              <circle cx="4.5" cy="8.2" r="1.5" fill="currentColor" />
+              <circle cx="11.5" cy="8.2" r="1.5" stroke="currentColor" stroke-width="1.3" />
+              <circle cx="8" cy="12.2" r="1.5" stroke="currentColor" stroke-width="1.3" />
+            </svg>
+            <span>位编辑</span>
+          </button>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="btn" id="btnToggleHistory" title="展开/收起计算历史">
+            历史 <span class="badge-count" id="historyCount">0</span>
+          </button>
+          <button type="button" class="btn" id="btnCopyActive" title="复制当前行结果">
+            复制
+          </button>
+          <button type="button" class="btn" id="btnClearAll" title="清空输入区">
+            清空
+          </button>
+        </div>
+      </div>
+
+      <!-- 参数控制 + 四进制实时联动合并栏 -->
+      <section class="mid-control-panel" aria-label="计算参数与四进制实时转换">
+        <div class="param-controls-row">
+          <!-- 角度制 -->
+          <div class="control-group" title="科学计算角度单位">
+            <span class="control-label">角度</span>
+            <div class="segmented-group" role="group" aria-label="角度制">
+              <button type="button" class="seg-btn active" data-angle="DEG">DEG</button>
+              <button type="button" class="seg-btn" data-angle="RAD">RAD</button>
+              <button type="button" class="seg-btn" data-angle="GRAD">GRAD</button>
+            </div>
+          </div>
+
+          <!-- 默认输入输出进制 -->
+          <div class="control-group" title="默认输入与输出进制（0x / 0b / 0o 前缀随时可用）">
+            <span class="control-label">进制</span>
+            <div class="segmented-group" role="group" aria-label="进制">
+              <button type="button" class="seg-btn active" data-base="10">DEC</button>
+              <button type="button" class="seg-btn" data-base="16">HEX</button>
+              <button type="button" class="seg-btn" data-base="8">OCT</button>
+              <button type="button" class="seg-btn" data-base="2">BIN</button>
+            </div>
+          </div>
+
+          <!-- 位宽与符号 -->
+          <div class="control-group" title="程序员位运算与进制转换字长">
+            <span class="control-label">位宽</span>
+            <div class="segmented-group" role="group" aria-label="字长位宽">
+              <button type="button" class="seg-btn active" data-word="QWORD" title="64 位">64</button>
+              <button type="button" class="seg-btn" data-word="DWORD" title="32 位">32</button>
+              <button type="button" class="seg-btn" data-word="WORD" title="16 位">16</button>
+              <button type="button" class="seg-btn" data-word="BYTE" title="8 位">8</button>
+            </div>
+            <button type="button" class="mini-btn active" id="btnSignedToggle" title="切换有符号补码 / 无符号整数">
+              有符号
+            </button>
+          </div>
+
+          <span class="live-meta-chip hidden" id="memoryBadge" title="当前内存寄存器值">M=0</span>
+        </div>
+
+        <div class="live-base-bar" id="liveBaseBar" aria-label="当前行四进制实时转换">
+          <button type="button" class="base-pill" data-copy-base="HEX" title="点击复制十六进制">
+            <span class="base-pill-tag">HEX</span>
+            <span class="base-pill-val" id="liveHex">0</span>
+          </button>
+          <button type="button" class="base-pill" data-copy-base="DEC" title="点击复制十进制">
+            <span class="base-pill-tag">DEC</span>
+            <span class="base-pill-val" id="liveDec">0</span>
+          </button>
+          <button type="button" class="base-pill" data-copy-base="OCT" title="点击复制八进制">
+            <span class="base-pill-tag">OCT</span>
+            <span class="base-pill-val" id="liveOct">0</span>
+          </button>
+          <button type="button" class="base-pill base-pill-bin" data-copy-base="BIN" title="点击复制二进制">
+            <span class="base-pill-tag">BIN</span>
+            <span class="base-pill-val" id="liveBin">0000</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 下方居中视图容器：1. 统一三区键盘  /  2. 图2同款 64位交互式 Bit 翻转面板 -->
+      <section class="unified-keypad" id="unifiedKeypad" aria-label="科学与程序员统一键盘">
+        <!-- 1. 科学计算区 -->
+        <div class="pad-zone pad-scientific">
+          <div class="zone-header">
+            <span class="zone-title">科学计算</span>
+            <div class="zone-tools">
+              <button type="button" class="tiny-toggle" id="btnSecond" title="切换反三角、立方、log2 等第二功能">2nd</button>
+              <button type="button" class="tiny-toggle" id="btnHyp" title="切换双曲函数">hyp</button>
+              <button type="button" class="tiny-toggle" id="btnFE" title="固定小数 / 科学计数法">F-E</button>
+            </div>
+          </div>
+          <div class="zone-grid grid-3x5">
+            <button type="button" class="key fn" data-slot="trig-sin">sin</button>
+            <button type="button" class="key fn" data-slot="trig-cos">cos</button>
+            <button type="button" class="key fn" data-slot="trig-tan">tan</button>
+
+            <button type="button" class="key fn" data-slot="log-ln">ln</button>
+            <button type="button" class="key fn" data-slot="log-log">log</button>
+            <button type="button" class="key fn" data-slot="root-sq">√x</button>
+
+            <button type="button" class="key fn" data-slot="pow-sq">x²</button>
+            <button type="button" class="key fn" data-slot="pow-xy">xʸ</button>
+            <button type="button" class="key fn" data-slot="pow-10x">10ˣ</button>
+
+            <button type="button" class="key fn" data-slot="const-pi">π</button>
+            <button type="button" class="key fn" data-slot="const-e">e</button>
+            <button type="button" class="key fn" data-slot="fn-inv">1/x</button>
+
+            <button type="button" class="key fn" data-slot="fn-fact">n!</button>
+            <button type="button" class="key fn" data-action="insert" data-value="%">%</button>
+            <button type="button" class="key fn" data-action="insert" data-value=" mod ">mod</button>
+          </div>
+        </div>
+
+        <!-- 2. 通用数字与四则运算区（居中） -->
+        <div class="pad-zone pad-standard">
+          <div class="zone-header">
+            <span class="zone-title">数字与运算</span>
+            <div class="zone-tools">
+              <button type="button" class="tiny-toggle" data-mem="MC" title="清除内存">MC</button>
+              <button type="button" class="tiny-toggle" data-mem="MR" title="读取内存">MR</button>
+              <button type="button" class="tiny-toggle" data-mem="M+" title="内存加">M+</button>
+              <button type="button" class="tiny-toggle" data-mem="M-" title="内存减">M−</button>
+              <button type="button" class="tiny-toggle" data-mem="MS" title="存入内存">MS</button>
+            </div>
+          </div>
+          <div class="zone-grid grid-5x5">
+            <button type="button" class="key num" data-action="insert" data-value="7">7</button>
+            <button type="button" class="key num" data-action="insert" data-value="8">8</button>
+            <button type="button" class="key num" data-action="insert" data-value="9">9</button>
+            <button type="button" class="key action" data-action="backspace" title="退格">⌫</button>
+            <button type="button" class="key action" data-action="clear-line" title="清空当前行">CE</button>
+
+            <button type="button" class="key num" data-action="insert" data-value="4">4</button>
+            <button type="button" class="key num" data-action="insert" data-value="5">5</button>
+            <button type="button" class="key num" data-action="insert" data-value="6">6</button>
+            <button type="button" class="key op" data-action="op" data-value=" × ">×</button>
+            <button type="button" class="key op" data-action="op" data-value=" ÷ ">÷</button>
+
+            <button type="button" class="key num" data-action="insert" data-value="1">1</button>
+            <button type="button" class="key num" data-action="insert" data-value="2">2</button>
+            <button type="button" class="key num" data-action="insert" data-value="3">3</button>
+            <button type="button" class="key op" data-action="op" data-value=" + ">+</button>
+            <button type="button" class="key op" data-action="op" data-value=" - ">−</button>
+
+            <button type="button" class="key num" data-action="negate" title="当前行取反">±</button>
+            <button type="button" class="key num" data-action="insert" data-value="0">0</button>
+            <button type="button" class="key num" data-action="insert" data-value=".">.</button>
+            <button type="button" class="key fn" data-action="insert" data-value="(">(</button>
+            <button type="button" class="key fn" data-action="insert" data-value=")">)</button>
+
+            <button type="button" class="key fn" data-action="insert" data-value="Ans" title="引用上一行结果">Ans</button>
+            <button type="button" class="key action" data-action="clear-all" title="清空所有行">AC</button>
+            <button type="button" class="key action" data-action="newline" title="换行输入新表达式">换行</button>
+            <button type="button" class="key primary key-span-2" data-action="equals" title="确认当前行并记录历史">=</button>
+          </div>
+        </div>
+
+        <!-- 3. 程序员计算区 -->
+        <div class="pad-zone pad-programmer">
+          <div class="zone-header">
+            <span class="zone-title">程序员 / 位运算</span>
+            <div class="zone-tools">
+              <button type="button" class="tiny-toggle" data-action="insert" data-value="0x" title="插入十六进制前缀">0x</button>
+              <button type="button" class="tiny-toggle" data-action="insert" data-value="0b" title="插入二进制前缀">0b</button>
+              <button type="button" class="tiny-toggle" data-action="insert" data-value="0o" title="插入八进制前缀">0o</button>
+              <button type="button" class="tiny-toggle" data-action="insert" data-value=" NOR " title="按位或非">NOR</button>
+            </div>
+          </div>
+          <div class="zone-grid grid-3x5">
+            <button type="button" class="key hex" data-action="hex" data-value="A">A</button>
+            <button type="button" class="key hex" data-action="hex" data-value="B">B</button>
+            <button type="button" class="key bit" data-action="insert" data-value=" AND ">AND</button>
+
+            <button type="button" class="key hex" data-action="hex" data-value="C">C</button>
+            <button type="button" class="key hex" data-action="hex" data-value="D">D</button>
+            <button type="button" class="key bit" data-action="insert" data-value=" OR ">OR</button>
+
+            <button type="button" class="key hex" data-action="hex" data-value="E">E</button>
+            <button type="button" class="key hex" data-action="hex" data-value="F">F</button>
+            <button type="button" class="key bit" data-action="insert" data-value=" XOR ">XOR</button>
+
+            <button type="button" class="key bit" data-action="insert" data-value=" << " title="左移">«</button>
+            <button type="button" class="key bit" data-action="insert" data-value=" >> " title="右移">»</button>
+            <button type="button" class="key bit" data-action="insert" data-value="~" title="按位取反 NOT">NOT</button>
+
+            <button type="button" class="key bit" data-action="insert" data-value=" RoL " title="循环左移">RoL</button>
+            <button type="button" class="key bit" data-action="insert" data-value=" RoR " title="循环右移">RoR</button>
+            <button type="button" class="key bit" data-action="insert" data-value=" NAND " title="按位与非">NAND</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 图2同款：64位 4×4 Nibble 交互式 Bit 翻转面板（点击任意 bit 直接修改数值） -->
+      <section class="bit-panel hidden" id="inlineBitPanel" aria-label="逐位 Bit 翻转编辑器">
+        <div class="bit-panel-header">
+          <div class="bit-panel-meta">
+            <span class="bit-range-label" id="bitRangeLabel">64 位 (QWORD) · 有符号补码</span>
+            <span class="bit-popcount" id="bitPopcount">置位: 0/64</span>
+          </div>
+          <div class="bit-quick-bar">
+            <button type="button" class="tiny-toggle" id="btnBitsZero" title="全部清 0">全清 0</button>
+            <button type="button" class="tiny-toggle" id="btnBitsOnes" title="当前位宽全部置 1">全置 1</button>
+            <button type="button" class="tiny-toggle" id="btnBitsInvert" title="按位取反 ~">取反 ~</button>
+            <button type="button" class="tiny-toggle" id="btnBitsShl1" title="左移 1 位">« 1</button>
+            <button type="button" class="tiny-toggle" id="btnBitsShr1" title="右移 1 位">» 1</button>
+          </div>
+        </div>
+
+        <div class="bit-nibble-grid" id="bitGrid"></div>
+      </section>
+    </main>
+
+    <!-- 遮罩层（仅在历史抽屉打开时显示） -->
+    <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+
+    <!-- 按需显示的右侧抽屉：计算历史（默认隐藏） -->
+    <aside class="slide-drawer hidden" id="historyDrawer" aria-label="计算历史">
+      <div class="drawer-header">
+        <div class="drawer-title-wrap">
+          <h3>计算历史</h3>
+          <span class="badge-count" id="drawerHistoryCount">0</span>
+        </div>
+        <div class="drawer-actions">
+          <button type="button" class="text-btn" id="btnClearHistory">清空</button>
+          <button type="button" class="icon-close-btn" id="btnCloseHistory" title="关闭">✕</button>
+        </div>
+      </div>
+      <div class="drawer-body">
+        <ul class="history-list" id="historyList"></ul>
+        <div class="empty-history" id="emptyHistory">
+          暂无计算记录<br />
+          点击「=」或按 Enter 换行时自动保存
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 引入通用渲染层功能（src/features/renderer/） -->
+  <script src="../../features/renderer/theme.js"></script>
+  <script src="../../features/renderer/toast.js"></script>
+  <script src="../../features/renderer/storage.js"></script>
+  <!-- 引入当前子界面特有功能文件（src/pages/sub-calculator/） -->
+  <script src="./calculator-feature.js"></script>
+  <script src="./renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+:root {
+  --bg: #ffffff;
+  --surface: #fafafa;
+  --card: #ffffff;
+  --border: #e4e4e7;
+  --border-io: #a1a1aa;
+  --border-io-focus: #38bdf8;
+  --text: #09090b;
+  --muted: #71717a;
+  --hover: #f0f9ff;
+  --primary-bg: #e0f2fe;
+  --primary-hover: #bae6fd;
+  --primary-border: #7dd3fc;
+  --primary-text: #0a3a6e;
+  --error-text: #dc2626;
+  --error-bg: #fef2f2;
+  --error-border: #fca5a5;
+  --key-danger-bg: #fef2f2;
+  --key-danger-hover: #fee2e2;
+  --key-danger-border: #fecaca;
+  --key-danger-hover-border: #fca5a5;
+  --key-danger-text: #b91c1c;
+  --mono: Consolas, "Cascadia Mono", "Courier New", monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  user-select: none;
+}
+
+.dp-app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+}
+
+/* ==================== 主工作区 ==================== */
+.dp-workspace {
+  flex: 1;
+  min-height: 0;
+  padding: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+}
+
+/* ==================== 左右+上下可调多行输入输出框 ==================== */
+.io-split-container {
+  --input-ratio: 50%;
+  flex: 1 1 0;
+  min-height: 110px;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+}
+
+.io-pane {
+  position: relative;
+  background: var(--bg);
+  border: 1.5px solid var(--border-io);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+
+.io-input-pane {
+  flex: 0 0 var(--input-ratio);
+  min-width: 180px;
+}
+
+.io-output-pane {
+  flex: 1 1 0;
+  min-width: 180px;
+}
+
+.io-input-pane:focus-within,
+.io-output-pane:focus-within {
+  border-color: var(--border-io-focus);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.14);
+}
+
+.io-output-pane.is-error {
+  border-color: var(--error-border);
+  background: var(--error-bg);
+}
+
+.io-textarea {
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--io-font);
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 24px;
+  padding: 10px 14px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  overflow: auto;
+  user-select: text;
+}
+
+.io-textarea::placeholder {
+  color: var(--muted);
+  font-family: var(--io-font);
+  font-size: 13px;
+}
+
+.io-output-textarea {
+  color: var(--text);
+  font-weight: 400;
+}
+
+.io-output-pane.is-error .io-output-textarea {
+  color: var(--error-text);
+  font-family: var(--io-font);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+/* 中间左右可拖动分割条 */
+.io-splitter {
+  flex: 0 0 10px;
+  cursor: col-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.splitter-grip {
+  width: 3px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--border);
+  transition: background 0.14s ease, height 0.14s ease, width 0.14s ease;
+}
+
+.io-splitter:hover .splitter-grip,
+.io-splitter.dragging .splitter-grip {
+  background: var(--primary-border);
+  height: 56px;
+  width: 4px;
+}
+
+/* 上下拖动调节输入输出框高度的分割条 */
+.io-v-splitter {
+  height: 6px;
+  margin-top: -1px;
+  margin-bottom: -1px;
+  flex-shrink: 0;
+  cursor: row-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.v-splitter-grip {
+  width: 44px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--border);
+  transition: background 0.14s ease, width 0.14s ease, height 0.14s ease;
+}
+
+.io-v-splitter:hover .v-splitter-grip,
+.io-v-splitter.dragging .v-splitter-grip {
+  background: var(--primary-border);
+  width: 72px;
+  height: 4px;
+}
+
+/* ==================== 功能按键区（容器左右充满，按钮紧凑自适应字符宽度） ==================== */
+.ops-panel {
+  width: 100%;
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 5px;
+}
+
+.pad-zone {
+  flex: 1 1 240px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.zone-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.zone-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.zone-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.zone-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.key {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  flex: 1 1 auto;
+  transition: background 0.1s ease, border-color 0.1s ease, transform 0.06s ease, box-shadow 0.1s ease;
+}
+
+.key:hover:not(:disabled) {
+  background: var(--hover);
+  border-color: var(--primary-border);
+}
+
+.key:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.key.danger {
+  background: var(--key-danger-bg);
+  border-color: var(--key-danger-border);
+  color: var(--key-danger-text);
+  font-weight: 700;
+}
+
+.key.danger:hover {
+  background: var(--key-danger-hover);
+  border-color: var(--key-danger-hover-border);
+}
+
+.key.is-last-op {
+  border-color: var(--border-io-focus);
+  box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.22);
+}

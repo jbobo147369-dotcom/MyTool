@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;"
+  />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>公司文件处理 - 子界面</title>
+  <link rel="icon" href="../../assets/icon.ico" />
+  <link rel="stylesheet" href="../../features/renderer/common.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="cf-app">
+    <main class="cf-workspace" id="cfWorkspace">
+      <!-- 核心功能区：文件MD5计算 及 升级包形成 -->
+      <section class="cf-card" aria-label="文件MD5计算 及 升级包形成">
+        <div class="card-header">
+          <span class="card-title">文件MD5计算 及 升级包形成</span>
+          <span class="card-hint" id="fileMetaHint">支持直接拖入文件到“文件路径”输入框</span>
+        </div>
+
+        <div class="cf-form">
+          <!-- 文件路径输入（支持拖入） -->
+          <div class="form-row">
+            <label class="form-label" for="filePathInput">文件路径:</label>
+            <div class="drop-pane" id="fileDropPane">
+              <textarea
+                id="filePathInput"
+                class="cf-textarea"
+                rows="3"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="点击“选择文件”或直接将待处理文件拖入此处"
+              ></textarea>
+              <div class="drop-overlay" aria-hidden="true">松开鼠标即可导入文件</div>
+            </div>
+          </div>
+
+          <!-- MD5 数据输出 -->
+          <div class="form-row">
+            <label class="form-label" for="md5Output">MD5数据输出:</label>
+            <div class="output-pane" id="md5OutputPane">
+              <textarea
+                id="md5Output"
+                class="cf-textarea cf-md5-textarea"
+                rows="2"
+                readonly
+                spellcheck="false"
+                placeholder="点击“计算”后显示文件 32 位大写 MD5 值"
+                aria-live="polite"
+              ></textarea>
+              <button
+                type="button"
+                class="mini-copy-btn hidden"
+                id="btnCopyMd5"
+                title="复制 MD5 数据到剪贴板"
+              >
+                复制 MD5
+              </button>
+            </div>
+          </div>
+
+          <!-- 操作按钮行 -->
+          <div class="action-bar">
+            <button type="button" class="key" id="btnPickFile" title="打开文件选择对话框">
+              选择文件
+            </button>
+            <button
+              type="button"
+              class="key primary"
+              id="btnCalculate"
+              title="计算文件 MD5，并在勾选下方选项时生成带 MD5 校验的升级包文件"
+            >
+              计算
+            </button>
+            <button type="button" class="key danger" id="btnClear" title="清空路径、MD5 及生成结果">
+              清空
+            </button>
+          </div>
+
+          <!-- 输入数据（独立占满一行，防止长数据显示不全） -->
+          <div class="form-row form-row-center">
+            <label class="form-label" for="upgradeDataInput">输入数据:</label>
+            <input
+              type="text"
+              id="upgradeDataInput"
+              class="cf-input upgrade-data-input"
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="输入数据，如 HMS036097104G2601V07"
+              aria-label="升级包输入数据"
+              title="输入升级包标识数据（将按 09+长度+ASCII HEX 编码到升级文件名中）"
+            />
+          </div>
+
+          <!-- 升级包参数行 -->
+          <div class="form-row form-row-center">
+            <span class="form-label">升级选项:</span>
+            <div class="package-config-bar">
+              <select
+                id="upgradeTypeSelect"
+                class="cf-select upgrade-type-select"
+                aria-label="选择升级标识"
+                title="选择升级标识"
+              >
+                <option value="01">全升级:01</option>
+                <option value="28" selected>差分升级:28</option>
+                <option value="C9">工厂参数升级:C9</option>
+                <option value="CA">客户参数升级:CA</option>
+              </select>
+              <select
+                id="fileExtSelect"
+                class="cf-select file-ext-select"
+                aria-label="选择生成后的文件类型"
+                title="选择生成后的文件类型"
+              >
+                <option value="bin" selected>bin</option>
+                <option value="hex">hex</option>
+              </select>
+              <label class="cf-checkbox" for="createPackageCheckbox">
+                <input type="checkbox" id="createPackageCheckbox" checked />
+                <span>是否新建带MD5校验的升级包</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 生成结果与数据解析区 -->
+      <section class="cf-card result-card" aria-label="升级包结果与数据解析">
+        <div class="card-header">
+          <span class="card-title">升级包结果与数据解析</span>
+          <div class="result-header-actions">
+            <button
+              type="button"
+              class="key sm"
+              id="btnCopyOutputName"
+              disabled
+              title="复制生成的升级包文件名"
+            >
+              复制文件名
+            </button>
+            <button
+              type="button"
+              class="key sm primary"
+              id="btnOpenOutputFolder"
+              disabled
+              title="在资源管理器中定位已生成的升级包文件"
+            >
+              打开所在目录
+            </button>
+          </div>
+        </div>
+
+        <div class="result-file-bar" id="resultFileBar">
+          <span class="result-file-label">生成文件:</span>
+          <input
+            type="text"
+            id="outputFileNameInput"
+            class="cf-input result-file-input"
+            readonly
+            spellcheck="false"
+            placeholder="勾选“是否新建带MD5校验的升级包”并点击“计算”后，在此显示生成的升级文件名"
+          />
+        </div>
+
+        <div class="breakdown-wrap">
+          <div class="breakdown-label">数据解析:</div>
+          <pre class="breakdown-box" id="breakdownPreview" aria-live="polite"></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 引入通用渲染层功能（src/features/renderer/） -->
+  <script src="../../features/renderer/theme.js"></script>
+  <script src="../../features/renderer/toast.js"></script>
+  <script src="../../features/renderer/storage.js"></script>
+  <!-- 引入当前子界面特有功能文件（src/pages/sub-company-file/） -->
+  <script src="./company-file-feature.js"></script>
+  <script src="./renderer.js"></script>
+</body>
+</html>

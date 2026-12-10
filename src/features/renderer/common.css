@@ -1,0 +1,45 @@
+/* 通用渲染层组件样式：白色为主、淡蓝色点缀（位于 src/features/renderer/common.css） */
+:root {
+  --io-font: "Microsoft YaHei", "SimHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.common-toast-container {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.common-toast {
+  max-width: 340px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #0a3a6e;
+  background: #ffffff;
+  border: 1px solid #bae6fd;
+  box-shadow: 0 8px 24px rgba(14, 165, 233, 0.12);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.common-toast.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.common-toast.success {
+  background: #f0f9ff;
+  border-color: #7dd3fc;
+}
+
+.common-toast.warn {
+  color: #09090b;
+  border-color: #cbd5e1;
+}

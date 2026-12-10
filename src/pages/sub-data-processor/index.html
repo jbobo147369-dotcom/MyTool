@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;"
+  />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数据处理 - 子界面</title>
+  <link rel="icon" href="../../assets/icon.ico" />
+  <link rel="stylesheet" href="../../features/renderer/common.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="dp-app">
+    <!-- 主工作区（参考计算器 UI 风格） -->
+    <main class="dp-workspace" id="dpWorkspace">
+      <!-- 左右可调宽度的多行输入输出区 -->
+      <section class="io-split-container" id="ioSplitContainer" aria-label="数据输入与处理结果">
+        <div class="io-pane io-input-pane" id="ioInputPane">
+          <textarea
+            id="dataInput"
+            class="io-textarea"
+            spellcheck="false"
+            autocomplete="off"
+            placeholder="左侧输入：待处理数据（支持 HEX / ASCII / 普通文本，支持多行按行处理）"
+          ></textarea>
+        </div>
+
+        <div
+          class="io-splitter"
+          id="ioSplitter"
+          role="separator"
+          aria-orientation="vertical"
+          title="左右拖动调节输入/输出框宽度（双击重置）"
+        >
+          <span class="splitter-grip"></span>
+        </div>
+
+        <div class="io-pane io-output-pane" id="ioOutputPane">
+          <textarea
+            id="dataOutput"
+            class="io-textarea io-output-textarea"
+            readonly
+            spellcheck="false"
+            placeholder="右侧结果：点击下方按钮执行数据处理"
+            aria-live="polite"
+          ></textarea>
+        </div>
+      </section>
+
+      <!-- 上下拖动调节输入输出框高度的分割条 -->
+      <div
+        class="io-v-splitter"
+        id="ioVSplitter"
+        role="separator"
+        aria-orientation="horizontal"
+        title="上下拖动调节输入/输出框高度（双击恢复默认高度）"
+      >
+        <span class="v-splitter-grip"></span>
+      </div>
+
+      <!-- 下方居中功能按键区（参考计算器统一键盘分组风格） -->
+      <section class="ops-panel" id="opsPanel" aria-label="数据处理功能区">
+        <!-- 左区：数据处理（5项） -->
+        <div class="pad-zone pad-transforms">
+          <div class="zone-header">
+            <span class="zone-title">数据处理</span>
+          </div>
+          <div class="zone-rows">
+            <div class="zone-grid grid-2">
+              <button type="button" class="key" data-op="hex-to-ascii" title="将十六进制数据解码为 ASCII / UTF-8 文本">
+                HEX转ASCII
+              </button>
+              <button type="button" class="key" data-op="ascii-to-hex" title="将 ASCII / UTF-8 文本编码为十六进制">
+                ASCII转HEX
+              </button>
+            </div>
+            <div class="zone-grid grid-3">
+              <button type="button" class="key" data-op="remove-spaces" title="删除输入数据中的空格">
+                删除空格
+              </button>
+              <button type="button" class="key" data-op="to-upper" title="将所有字母转换为大写">
+                转为大写
+              </button>
+              <button type="button" class="key" data-op="to-lower" title="将所有字母转换为小写">
+                转为小写
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右区：管理操作（3项） -->
+        <div class="pad-zone pad-actions">
+          <div class="zone-header">
+            <span class="zone-title">管理操作</span>
+          </div>
+          <div class="zone-rows">
+            <div class="zone-grid grid-1">
+              <button
+                type="button"
+                class="key"
+                id="btnResultToInput"
+                title="将右侧结果回填到左侧输入框，便于继续链式处理"
+              >
+                ← 结果作为输入
+              </button>
+            </div>
+            <div class="zone-grid grid-2">
+              <button type="button" class="key" id="btnCopyResult" title="复制右侧处理结果到剪贴板">
+                复制结果
+              </button>
+              <button type="button" class="key danger" id="btnClearAll" title="清空输入与输出框内容">
+                清空
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 引入通用渲染层功能（src/features/renderer/） -->
+  <script src="../../features/renderer/theme.js"></script>
+  <script src="../../features/renderer/toast.js"></script>
+  <script src="../../features/renderer/storage.js"></script>
+  <!-- 引入当前子界面特有功能文件（src/pages/sub-data-processor/） -->
+  <script src="./data-processor-feature.js"></script>
+  <script src="./renderer.js"></script>
+</body>
+</html>

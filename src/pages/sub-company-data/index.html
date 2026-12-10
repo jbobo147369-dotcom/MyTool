@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;"
+  />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>公司数据处理 - 子界面</title>
+  <link rel="icon" href="../../assets/icon.ico" />
+  <link rel="stylesheet" href="../../features/renderer/common.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="cd-app">
+    <main class="cd-workspace" id="cdWorkspace">
+      <!-- 左右可调宽度的多行输入输出区 -->
+      <section class="io-split-container" id="ioSplitContainer" aria-label="公司数据输入与处理结果">
+        <div class="io-pane io-input-pane" id="ioInputPane">
+          <textarea
+            id="dataInput"
+            class="io-textarea"
+            spellcheck="false"
+            autocomplete="off"
+            placeholder="左侧输入：粘贴或导入待处理的公司数据"
+          ></textarea>
+        </div>
+
+        <div
+          class="io-splitter"
+          id="ioSplitter"
+          role="separator"
+          aria-orientation="vertical"
+          title="左右拖动调节输入/输出框宽度（双击重置）"
+        >
+          <span class="splitter-grip"></span>
+        </div>
+
+        <div class="io-pane io-output-pane" id="ioOutputPane">
+          <textarea
+            id="dataOutput"
+            class="io-textarea io-output-textarea"
+            readonly
+            spellcheck="false"
+            placeholder="右侧结果：执行处理后的公司数据将显示在此处"
+            aria-live="polite"
+          ></textarea>
+        </div>
+      </section>
+
+      <!-- 上下拖动调节输入输出框高度的分割条 -->
+      <div
+        class="io-v-splitter"
+        id="ioVSplitter"
+        role="separator"
+        aria-orientation="horizontal"
+        title="上下拖动调节输入/输出框高度（双击恢复默认高度）"
+      >
+        <span class="v-splitter-grip"></span>
+      </div>
+
+      <!-- 下方功能按键区（2×2 均衡布局） -->
+      <section class="ops-panel" id="opsPanel" aria-label="公司数据处理功能区">
+        <!-- 左上：形成表号/设备地址/密钥 -->
+        <div class="pad-zone pad-transforms">
+          <div class="zone-header">
+            <span class="zone-title">形成表号/设备地址/密钥</span>
+          </div>
+          <div class="zone-rows">
+            <div class="zone-grid grid-1">
+              <button
+                type="button"
+                class="key primary"
+                id="btnGenerateMeterInfo"
+                title="根据下拉框选项（选“空”时读取左侧输入框）生成表号、设备地址和付费表密钥"
+              >
+                形成表号/设备地址/密钥
+              </button>
+            </div>
+            <div class="zone-grid grid-1">
+              <select
+                id="meterModeSelect"
+                class="cd-select"
+                aria-label="选择表号生成方式"
+              >
+                <option value="empty">空</option>
+                <option value="fixed-8">8位表号:12345678</option>
+                <option value="fixed-11" selected>11位表号:12345678901</option>
+                <option value="random-8">随机表号数:8</option>
+                <option value="random-11">随机表号数:11</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右上：其他 -->
+        <div class="pad-zone pad-actions">
+          <div class="zone-header">
+            <span class="zone-title">其他</span>
+          </div>
+          <div class="zone-rows">
+            <div class="zone-grid grid-2">
+              <button type="button" class="key" id="btnRemoveSpaces" title="删除左侧输入数据中的空格">
+                删除空格
+              </button>
+              <button
+                type="button"
+                class="key"
+                id="btnSoftwareVersion"
+                title="将左侧输入的软件版本号转换为 09+长度+ASCII HEX 格式"
+              >
+                软件版本号
+              </button>
+            </div>
+            <div class="zone-grid grid-2">
+              <button
+                type="button"
+                class="key"
+                id="btnParseClock"
+                title="解析左侧输入的 12 字节 DLMS 时钟十六进制数据"
+              >
+                时钟数据解析
+              </button>
+              <button type="button" class="key danger" id="btnClearAll" title="清空输入与输出框内容">
+                清空
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 左下：obis生成 -->
+        <div class="pad-zone pad-obis">
+          <div class="zone-header">
+            <span class="zone-title">obis生成</span>
+          </div>
+          <div class="obis-form">
+            <label class="obis-row" for="obisClassInput">
+              <span class="obis-label">class:</span>
+              <input
+                type="text"
+                id="obisClassInput"
+                class="cd-input"
+                value="71"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="0~65535，如 71"
+              />
+            </label>
+            <label class="obis-row" for="obisCodeInput">
+              <span class="obis-label">obis:</span>
+              <input
+                type="text"
+                id="obisCodeInput"
+                class="cd-input"
+                value="0,0,17,0,0,255"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="6段数字，如 0,0,17,0,0,255"
+              />
+            </label>
+            <label class="obis-row" for="obisAttrInput">
+              <span class="obis-label">attribute:</span>
+              <input
+                type="text"
+                id="obisAttrInput"
+                class="cd-input"
+                value="11"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="0~255，如 11"
+              />
+            </label>
+            <label class="obis-row" for="obisInvokeIdInput">
+              <span class="obis-label">InvokeId:</span>
+              <input
+                type="text"
+                id="obisInvokeIdInput"
+                class="cd-input"
+                value="0"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="0~255，如 0"
+              />
+            </label>
+            <label class="obis-row" for="obisOutput">
+              <span class="obis-label">结果:</span>
+              <input
+                type="text"
+                id="obisOutput"
+                class="cd-input obis-output"
+                readonly
+                spellcheck="false"
+                placeholder="生成的 OBIS 编码结果"
+                aria-live="polite"
+              />
+            </label>
+            <button
+              type="button"
+              class="key primary obis-submit-btn"
+              id="btnBuildObis"
+              title="将当前生成的 OBIS 编码追加到上方右侧输出框（支持多行累积）"
+            >
+              组成小电视的obis
+            </button>
+          </div>
+        </div>
+
+        <!-- 右下：obis互换 -->
+        <div class="pad-zone pad-obis-swap">
+          <div class="zone-header">
+            <span class="zone-title">obis互换</span>
+          </div>
+          <div class="obis-form">
+            <label class="obis-swap-row" for="swapHexInput">
+              <span class="swap-label">16进制</span>
+              <input
+                type="text"
+                id="swapHexInput"
+                class="cd-input"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="如 002D0000190400FF02 或 0000190400FF"
+              />
+            </label>
+            <label class="obis-swap-row" for="swapCommaInput">
+              <span class="swap-label">10进制</span>
+              <input
+                type="text"
+                id="swapCommaInput"
+                class="cd-input"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="如 0,0,25,4,0,255"
+              />
+            </label>
+            <label class="obis-swap-row" for="swapDashInput">
+              <span class="swap-label">10进制</span>
+              <input
+                type="text"
+                id="swapDashInput"
+                class="cd-input"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="如 0-0:25.4.0.255"
+              />
+            </label>
+            <label class="obis-swap-row" for="swapRegexOutput">
+              <span class="swap-label">正则</span>
+              <input
+                type="text"
+                id="swapRegexOutput"
+                class="cd-input swap-regex-output"
+                readonly
+                spellcheck="false"
+                placeholder="自动生成正则匹配表达式"
+              />
+            </label>
+            <button
+              type="button"
+              class="key primary obis-submit-btn swap-submit-btn"
+              id="btnEmitObisSwap"
+              title="将转换结果追加输出到上方右侧输出框（支持多行累积；当此处为空时自动逐行转换左侧输入框数据）"
+            >
+              生成
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 引入通用渲染层功能（src/features/renderer/） -->
+  <script src="../../features/renderer/theme.js"></script>
+  <script src="../../features/renderer/toast.js"></script>
+  <script src="../../features/renderer/storage.js"></script>
+  <!-- 引入当前子界面特有功能文件（src/pages/sub-company-data/） -->
+  <script src="./company-data-feature.js"></script>
+  <script src="./renderer.js"></script>
+</body>
+</html>

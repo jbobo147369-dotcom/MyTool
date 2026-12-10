@@ -1,0 +1,51 @@
+{
+  "name": "my-electron-tool",
+  "version": "1.0.0",
+  "description": "Electron 主界面与多子界面模块化桌面应用",
+  "main": "src/main/index.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win --publish never",
+    "publish:win": "electron-builder --win --publish always"
+  },
+  "keywords": [
+    "electron",
+    "desktop",
+    "multi-page"
+  ],
+  "license": "MIT",
+  "build": {
+    "appId": "com.mytool.desktop",
+    "productName": "MyTool",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "jbobo147369-dotcom",
+        "repo": "MyTool",
+        "releaseType": "release",
+        "private": true
+      }
+    ],
+    "win": {
+      "icon": "src/assets/icon.ico",
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "MyTool-Setup-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "src/assets/icon.ico",
+      "uninstallerIcon": "src/assets/icon.ico",
+      "installerHeaderIcon": "src/assets/icon.ico"
+    }
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "26.18.1"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}

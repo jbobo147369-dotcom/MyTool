@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:;"
+  />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyTool</title>
+  <link rel="icon" href="../../assets/icon.ico" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-frame">
+    <!-- 图1样式：一体化极简顶部标题栏 -->
+    <header class="titlebar" id="titlebar">
+      <div class="titlebar-left">
+        <img class="titlebar-app-icon" src="../../assets/icon.png" alt="MyTool" />
+
+        <button
+          type="button"
+          class="tb-icon-btn active"
+          id="btnToggleSidebar"
+          title="隐藏/显示左侧菜单栏 (Ctrl+B)"
+          aria-label="隐藏或显示菜单栏"
+          aria-expanded="true"
+        >
+          <svg class="tb-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="2" y="2.5" width="12" height="11" rx="1.6" stroke="currentColor" stroke-width="1.3" />
+            <rect class="sidebar-fill" x="2.5" y="3" width="4" height="10" rx="0.8" fill="currentColor" />
+            <line x1="6.5" y1="2.5" x2="6.5" y2="13.5" stroke="currentColor" stroke-width="1.3" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="tb-icon-btn"
+          id="btnNavBack"
+          title="后退到上一个子界面"
+          aria-label="后退"
+          disabled
+        >
+          <svg class="tb-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M9.5 3.8L5.3 8l4.2 4.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+            <line x1="5.8" y1="8" x2="12.5" y2="8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="tb-icon-btn"
+          id="btnNavForward"
+          title="前进到下一个子界面"
+          aria-label="前进"
+          disabled
+        >
+          <svg class="tb-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M6.5 3.8L10.7 8l-4.2 4.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+            <line x1="3.5" y1="8" x2="10.2" y2="8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="titlebar-center" id="titlebarCenter">
+        <span class="titlebar-project">MyTool</span>
+        <span class="titlebar-sep">/</span>
+        <span class="titlebar-path" id="titlebarPath"></span>
+      </div>
+
+      <div class="titlebar-right">
+        <button
+          type="button"
+          class="tb-icon-btn"
+          id="btnReload"
+          title="刷新当前子界面"
+          aria-label="刷新当前子界面"
+        >
+          <svg class="tb-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M12.6 8a4.6 4.6 0 1 1-1.2-3.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+            <path d="M11.6 2.8v2.5H9.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="tb-icon-btn"
+          id="btnDetach"
+          title="在独立窗口中打开当前子界面"
+          aria-label="独立窗口打开"
+        >
+          <svg class="tb-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M7.2 3.2H3.6A1.2 1.2 0 0 0 2.4 4.4v8A1.2 1.2 0 0 0 3.6 13.6h8a1.2 1.2 0 0 0 1.2-1.2V8.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+            <path d="M9.4 2.6h4v4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+            <line x1="13.2" y1="2.8" x2="7.6" y2="8.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="tb-icon-btn"
+          id="btnAlwaysOnTop"
+          title="窗口置顶"
+          aria-label="窗口置顶"
+          aria-pressed="false"
+        >
+          <svg class="tb-svg pin-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              class="pin-body"
+              d="M5.5 2.4h5l-.9 4.1 2.1 2.1v1.2H4.3V8.6l2.1-2.1-.9-4.1Z"
+              stroke="currentColor"
+              stroke-width="1.25"
+              stroke-linejoin="round"
+            />
+            <line x1="8" y1="9.8" x2="8" y2="14" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <span class="titlebar-divider" aria-hidden="true"></span>
+
+        <button type="button" class="win-btn" id="btnWinMin" title="最小化" aria-label="最小化">
+          <svg class="win-svg" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <line x1="2" y1="6" x2="10" y2="6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <button type="button" class="win-btn" id="btnWinMax" title="最大化" aria-label="最大化">
+          <svg class="win-svg icon-maximize" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1" stroke="currentColor" stroke-width="1.2" />
+          </svg>
+          <svg class="win-svg icon-restore hidden" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M4.2 3.6V2.5a.8.8 0 0 1 .8-.8h4.5a.8.8 0 0 1 .8.8V7a.8.8 0 0 1-.8.8H8.4" stroke="currentColor" stroke-width="1.15" />
+            <rect x="1.8" y="3.8" width="6.4" height="6.4" rx="0.9" stroke="currentColor" stroke-width="1.15" />
+          </svg>
+        </button>
+
+        <button type="button" class="win-btn close" id="btnWinClose" title="关闭" aria-label="关闭">
+          <svg class="win-svg" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <line x1="2.5" y1="2.5" x2="9.5" y2="9.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+            <line x1="9.5" y1="2.5" x2="2.5" y2="9.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 下方主体：左侧紧凑菜单栏 + 右侧子界面铺满 -->
+    <div class="shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <div class="nav-section-label">功能菜单</div>
+          <div class="nav-header-actions">
+            <button
+              type="button"
+              class="nav-tree-btn"
+              id="btnToggleAllGroups"
+              title="全部收起"
+              aria-label="全部展开或收起"
+              aria-expanded="true"
+            >
+              <svg class="nav-tree-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4.2 6.2L8 10l3.8-3.8" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <nav class="side-nav" id="subpageTabs" aria-label="左侧子界面菜单"></nav>
+
+        <footer class="sidebar-footer">
+          <button
+            type="button"
+            class="sidebar-update-btn"
+            id="btnCheckUpdate"
+            title="检查应用更新与设置"
+            aria-label="检查更新"
+          >
+            <span class="update-version-wrap">
+              <span class="update-status-dot hidden" id="updateStatusDot" aria-hidden="true"></span>
+              <span class="update-version-text" id="appVersionText">v1.0.0</span>
+            </span>
+            <span class="update-action-wrap">
+              <span class="update-action-text" id="updateActionText">检查更新</span>
+              <svg class="update-svg" id="updateActionIcon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M12.6 8a4.6 4.6 0 1 1-1.2-3.1" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+                <path d="M11.6 2.8v2.5H9.1" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </button>
+        </footer>
+      </aside>
+
+      <div class="workspace">
+        <main class="subpage-stage" id="subpageStage">
+          <div class="stage-placeholder">正在加载子界面...</div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../features/renderer/theme.js"></script>
+  <script src="./renderer.js"></script>
+</body>
+</html>

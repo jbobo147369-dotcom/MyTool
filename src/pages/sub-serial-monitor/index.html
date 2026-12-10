@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;"
+  />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>串口监控 - 子界面</title>
+  <link rel="icon" href="../../assets/icon.ico" />
+  <link rel="stylesheet" href="../../features/renderer/common.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="serial-app">
+    <!-- 左侧：监控配置面板（单模式统一无干扰监控） -->
+    <aside class="config-sidebar" id="configSidebar" aria-label="监控配置">
+      <div class="sidebar-title-row">
+        <div class="sidebar-title-left">
+          <h2 class="section-title">监控配置</h2>
+          <span class="port-status-dot" id="monitorStatusDot" title="未开始监控"></span>
+        </div>
+        <button
+          type="button"
+          class="sidebar-toggle-btn"
+          id="btnToggleConfig"
+          title="收起监控配置"
+          aria-label="收起监控配置"
+          aria-expanded="true"
+        >
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M10.2 3.6L5.8 8l4.4 4.4"
+              stroke="currentColor"
+              stroke-width="1.65"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <button
+        type="button"
+        class="collapsed-rail-label"
+        id="btnExpandConfigRail"
+        title="点击展开监控配置"
+        aria-label="展开监控配置"
+      >
+        监控配置
+      </button>
+
+      <div class="config-form">
+        <!-- 目标串口选择 -->
+        <div class="config-field">
+          <div class="field-label-row">
+            <label class="field-label" for="selectPort">监控串口</label>
+            <button
+              type="button"
+              class="icon-refresh-btn"
+              id="btnRefreshPorts"
+              title="刷新串口列表"
+              aria-label="刷新串口"
+            >
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M13.2 8a5.2 5.2 0 1 1-1.26-3.4M13.2 2.8v2.6h-2.6"
+                  stroke="currentColor"
+                  stroke-width="1.45"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+          <div class="select-wrap">
+            <select id="selectPort" class="config-select" title="选择要监控的串口"></select>
+          </div>
+          <div class="session-meta-box" id="portMetaBox">请选择要监控的串口</div>
+        </div>
+
+        <!-- 分包超时 -->
+        <div class="config-field">
+          <label class="field-label" for="inputFrameGap">分包超时 (ms)</label>
+          <div class="gap-input-wrap">
+            <input
+              type="number"
+              id="inputFrameGap"
+              class="config-select gap-input"
+              value="20"
+              min="0"
+              max="5000"
+              step="5"
+              title="将间隔不超过该毫秒数的连续字节合并为一帧（0 表示实时直出不分包）"
+            />
+            <span class="gap-unit">ms</span>
+          </div>
+        </div>
+
+        <button type="button" class="open-port-btn" id="btnToggleMonitor">开始监控</button>
+
+        <div class="mode-tip-box" id="modeTipBox">
+          采用非侵入式监听，不会打开或占用目标串口。无论该串口当前空闲还是已被本软件或其他程序占用通讯，均可随时开启监控且无需配置波特率。
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右侧：实时监控数据区 -->
+    <main class="serial-main" id="serialMain">
+      <section class="monitor-section" aria-label="串口监控数据">
+        <div class="section-header">
+          <div class="title-with-badge">
+            <h2 class="section-title">监控数据</h2>
+            <span class="status-badge" id="monitorStatusBadge">未监控</span>
+          </div>
+
+          <div class="header-controls">
+            <label class="check-item">
+              <input type="checkbox" id="chkHexDisplay" checked />
+              <span>HEX 显示</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkShowRx" checked />
+              <span>显示接收</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkShowTx" checked />
+              <span>显示发送</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkShowRxTx" checked />
+              <span>显示 RX/TX</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkShowTime" checked />
+              <span>显示时间</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkRxNewline" checked />
+              <span>接收换行</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkAutoScroll" checked />
+              <span>自动滚屏</span>
+            </label>
+            <button type="button" class="toolbar-btn" id="btnPauseDisplay">暂停显示</button>
+            <button type="button" class="toolbar-btn" id="btnExportData">导出数据</button>
+            <button type="button" class="toolbar-btn" id="btnClearMonitor">清空监控</button>
+          </div>
+        </div>
+
+        <!-- 视图切换与关键字过滤栏 -->
+        <div class="sub-toolbar">
+          <div class="view-tabs" role="tablist" aria-label="数据显示视图">
+            <button
+              type="button"
+              class="view-tab active"
+              id="tabStreamView"
+              data-view="stream"
+              role="tab"
+              aria-selected="true"
+            >
+              文本流视图
+            </button>
+            <button
+              type="button"
+              class="view-tab"
+              id="tabFrameView"
+              data-view="frame"
+              role="tab"
+              aria-selected="false"
+            >
+              帧列表视图
+            </button>
+          </div>
+
+          <div class="filter-bar">
+            <div class="filter-input-wrap">
+              <svg class="filter-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="7.2" cy="7.2" r="4.6" stroke="currentColor" stroke-width="1.4" />
+                <path d="M10.7 10.7L13.8 13.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+              <input
+                type="text"
+                id="inputFilter"
+                class="filter-input"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="实时过滤 HEX 或文本（如 68 4F / OK）"
+              />
+              <button
+                type="button"
+                id="btnClearFilter"
+                class="filter-clear-btn hidden"
+                title="清除过滤条件"
+                aria-label="清除过滤条件"
+              >
+                ×
+              </button>
+            </div>
+            <span class="filter-count hidden" id="filterCountBadge">0 帧</span>
+          </div>
+        </div>
+
+        <!-- 主数据区：文本流视图 -->
+        <div class="data-box" id="panelStreamView" role="tabpanel" aria-labelledby="tabStreamView">
+          <textarea
+            id="dataDisplay"
+            class="data-textarea"
+            readonly
+            spellcheck="false"
+            autocomplete="off"
+            placeholder="选择串口并点击「开始监控」，正在通讯中的串口收发数据将实时显示在这里..."
+          ></textarea>
+        </div>
+
+        <!-- 主数据区：帧列表视图 -->
+        <div class="frame-view-wrap hidden" id="panelFrameView" role="tabpanel" aria-labelledby="tabFrameView">
+          <div class="frame-table-box" id="frameTableBox">
+            <table class="frame-table">
+              <thead>
+                <tr>
+                  <th class="col-idx">#</th>
+                  <th class="col-time">时间</th>
+                  <th class="col-dir">方向</th>
+                  <th class="col-port">通道</th>
+                  <th class="col-len">长度</th>
+                  <th class="col-data">数据内容</th>
+                </tr>
+              </thead>
+              <tbody id="frameTableBody"></tbody>
+            </table>
+            <div class="frame-empty-tip" id="frameEmptyTip">
+              开始监控后，捕获到的每一帧数据将按时间顺序展示在这里（点击任意行可查看 HEX / ASCII 对照详情）
+            </div>
+          </div>
+
+          <!-- 帧详情预览条 -->
+          <div class="frame-inspector hidden" id="frameInspector">
+            <div class="inspector-header">
+              <span class="inspector-title" id="inspectorTitle">帧详情</span>
+              <div class="inspector-actions">
+                <button type="button" class="mini-btn" id="btnCopyFrameHex">复制 HEX</button>
+                <button type="button" class="mini-btn" id="btnCopyFrameAscii">复制文本</button>
+                <button type="button" class="mini-btn" id="btnCloseInspector">收起</button>
+              </div>
+            </div>
+            <div class="inspector-grid">
+              <div class="inspector-col">
+                <span class="inspector-label">HEX</span>
+                <pre class="inspector-code" id="inspectorHex"></pre>
+              </div>
+              <div class="inspector-col">
+                <span class="inspector-label">ASCII</span>
+                <pre class="inspector-code" id="inspectorAscii"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部实时统计栏 -->
+        <footer class="monitor-statusbar" aria-label="监控统计">
+          <div class="stat-group">
+            <span class="stat-item">
+              <span class="stat-dot rx"></span>
+              接收 RX：<strong id="statRx">0 B</strong>（<span id="statRxFrames">0</span> 帧）
+            </span>
+            <span class="stat-divider"></span>
+            <span class="stat-item">
+              <span class="stat-dot tx"></span>
+              发送 TX：<strong id="statTx">0 B</strong>（<span id="statTxFrames">0</span> 帧）
+            </span>
+            <span class="stat-divider"></span>
+            <span class="stat-item">
+              速率：<strong id="statRate">0 B/s</strong>
+            </span>
+            <span class="stat-divider"></span>
+            <span class="stat-item">
+              时长：<strong id="statDuration">00:00:00</strong>
+            </span>
+          </div>
+          <button type="button" class="stat-reset-btn" id="btnResetStats" title="重置收发字节与帧数统计">
+            重置统计
+          </button>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <!-- 通用渲染层功能 -->
+  <script src="../../features/renderer/theme.js"></script>
+  <script src="../../features/renderer/toast.js"></script>
+  <script src="../../features/renderer/storage.js"></script>
+  <script src="../../features/renderer/format.js"></script>
+  <!-- 串口监控子界面特有功能 -->
+  <script src="./monitor-feature.js"></script>
+  <script src="./renderer.js"></script>
+</body>
+</html>

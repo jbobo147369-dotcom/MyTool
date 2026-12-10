@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- 纯白背景 -->
+  <rect x="0" y="0" width="256" height="256" fill="#FFFFFF" />
+
+  <!-- 居中对称的公文包/工具箱主体（修正原图偏移与模糊锯齿） -->
+  <g stroke="#0A3A6E" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 顶部提手 -->
+    <rect x="94" y="48" width="68" height="32" rx="10" ry="10" fill="#FFFFFF" />
+
+    <!-- 箱体主轮廓（覆盖提手下半部形成自然衔接） -->
+    <rect x="42" y="76" width="172" height="132" rx="18" ry="18" fill="#9BD7F7" />
+
+    <!-- 箱盖区域微亮高光，增加层次感 -->
+    <path d="M 42 94 Q 42 76 60 76 L 196 76 Q 214 76 214 94 L 214 128 L 42 128 Z" fill="#B6E4FC" />
+
+    <!-- 翻盖水平分隔线 -->
+    <line x1="42" y1="128" x2="214" y2="128" />
+
+    <!-- 中央圆形锁扣（严格居中于 x=128, y=132） -->
+    <circle cx="128" cy="132" r="21" fill="#FFFFFF" />
+  </g>
+</svg>

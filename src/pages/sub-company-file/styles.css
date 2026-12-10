@@ -1,0 +1,528 @@
+:root {
+  --bg: #ffffff;
+  --surface: #fafafa;
+  --card: #ffffff;
+  --border: #e4e4e7;
+  --border-io: #a1a1aa;
+  --border-io-focus: #38bdf8;
+  --text: #09090b;
+  --muted: #71717a;
+  --hover: #f0f9ff;
+  --primary-bg: #e0f2fe;
+  --primary-hover: #bae6fd;
+  --primary-border: #7dd3fc;
+  --primary-text: #0a3a6e;
+  --success-bg: #f0fdf4;
+  --success-border: #86efac;
+  --success-text: #166534;
+  --error-text: #dc2626;
+  --error-bg: #fef2f2;
+  --error-border: #fca5a5;
+  --key-danger-bg: #fef2f2;
+  --key-danger-hover: #fee2e2;
+  --key-danger-border: #fecaca;
+  --key-danger-hover-border: #fca5a5;
+  --key-danger-text: #b91c1c;
+  --mono: Consolas, "Cascadia Mono", "Courier New", monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  user-select: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.cf-app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+}
+
+.cf-workspace {
+  flex: 1;
+  min-height: 0;
+  padding: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+}
+
+/* ==================== 卡片容器 ==================== */
+.cf-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.result-card {
+  flex: 1;
+  min-height: 140px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary-text);
+  letter-spacing: 0.2px;
+}
+
+.card-hint {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.card-hint.is-success {
+  color: var(--success-text);
+  font-weight: 600;
+}
+
+.card-hint.is-error {
+  color: var(--error-text);
+  font-weight: 600;
+}
+
+/* ==================== 表单布局 ==================== */
+.cf-form {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  align-items: stretch;
+  gap: 7px;
+}
+
+.form-row-center {
+  align-items: center;
+}
+
+.form-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: right;
+  padding-top: 6px;
+  white-space: nowrap;
+}
+
+.form-row-center .form-label {
+  padding-top: 0;
+}
+
+.drop-pane,
+.output-pane {
+  position: relative;
+  background: var(--bg);
+  border: 1.5px solid var(--border-io);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+
+.drop-pane:focus-within,
+.output-pane:focus-within {
+  border-color: var(--border-io-focus);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16);
+}
+
+.drop-pane.is-dragover {
+  border-color: #0284c7;
+  border-style: dashed;
+  background: #f0f9ff;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+}
+
+.output-pane.is-error {
+  border-color: var(--error-border);
+  background: var(--error-bg);
+}
+
+.drop-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(240, 249, 255, 0.9);
+  color: var(--primary-text);
+  font-size: 13.5px;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+.drop-pane.is-dragover .drop-overlay {
+  opacity: 1;
+}
+
+.cf-textarea {
+  width: 100%;
+  min-height: 52px;
+  border: none;
+  outline: none;
+  resize: vertical;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--io-font);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  padding: 5px 8px;
+  word-break: break-all;
+  user-select: text;
+  display: block;
+}
+
+.cf-md5-textarea {
+  min-height: 40px;
+  padding-right: 84px;
+  font-family: var(--io-font);
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.output-pane.is-error .cf-md5-textarea {
+  color: var(--error-text);
+  font-family: var(--io-font);
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.cf-textarea::placeholder {
+  color: var(--muted);
+  font-family: var(--io-font);
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.mini-copy-btn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 4px;
+  border: 1px solid var(--primary-border);
+  background: var(--primary-bg);
+  color: var(--primary-text);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.mini-copy-btn:hover {
+  background: var(--primary-hover);
+  border-color: var(--border-io-focus);
+}
+
+/* ==================== 操作按钮栏 ==================== */
+.action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
+}
+
+.action-bar .key {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 26px;
+  font-size: 12px;
+}
+
+/* ==================== 升级包参数行 ==================== */
+.package-config-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 0;
+}
+
+.cf-input {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: 1px solid var(--border-io);
+  background: var(--card);
+  color: var(--text);
+  font-family: var(--io-font);
+  font-size: 12.5px;
+  font-weight: 400;
+  outline: none;
+  user-select: text;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+
+.cf-input::placeholder {
+  color: var(--muted);
+  font-family: var(--io-font);
+  font-size: 12px;
+}
+
+.cf-input:hover {
+  border-color: var(--primary-border);
+}
+
+.cf-input:focus {
+  border-color: var(--border-io-focus);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16);
+}
+
+.cf-input.is-error {
+  border-color: var(--error-border);
+  background: var(--error-bg);
+}
+
+.upgrade-data-input {
+  width: 100%;
+  min-width: 0;
+}
+
+.cf-select {
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 5px;
+  border: 1px solid var(--border-io);
+  background: var(--card);
+  color: var(--text);
+  font-family: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+
+.cf-select:hover {
+  border-color: var(--primary-border);
+  background: var(--hover);
+}
+
+.cf-select:focus {
+  border-color: var(--border-io-focus);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16);
+}
+
+.upgrade-type-select {
+  flex: 0 0 154px;
+}
+
+.file-ext-select {
+  flex: 0 0 72px;
+}
+
+.cf-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+  padding: 0 4px;
+}
+
+.cf-checkbox input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: #0284c7;
+  cursor: pointer;
+}
+
+/* ==================== 按钮 ==================== */
+.key {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  transition: background 0.1s ease, border-color 0.1s ease, transform 0.06s ease, opacity 0.12s ease;
+}
+
+.key.sm {
+  height: 23px;
+  padding: 0 8px;
+  font-size: 11.5px;
+}
+
+.key:hover:not(:disabled) {
+  background: var(--hover);
+  border-color: var(--primary-border);
+}
+
+.key:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.key:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.key.primary {
+  background: var(--primary-bg);
+  border-color: var(--primary-border);
+  color: var(--primary-text);
+  font-weight: 700;
+}
+
+.key.primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--border-io-focus);
+}
+
+.key.danger {
+  background: var(--key-danger-bg);
+  border-color: var(--key-danger-border);
+  color: var(--key-danger-text);
+  font-weight: 700;
+}
+
+.key.danger:hover:not(:disabled) {
+  background: var(--key-danger-hover);
+  border-color: var(--key-danger-hover-border);
+}
+
+/* ==================== 结果与数据解析 ==================== */
+.result-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.result-file-bar {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.result-file-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.result-file-input {
+  width: 100%;
+  background: var(--bg);
+  font-size: 12.5px;
+}
+
+.result-file-bar.is-created .result-file-input {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+  color: var(--success-text);
+  font-weight: 600;
+}
+
+.breakdown-wrap {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+}
+
+.breakdown-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: right;
+  padding-top: 8px;
+  white-space: nowrap;
+}
+
+.breakdown-box {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--io-font);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+  overflow: auto;
+  user-select: text;
+}
+
+@media (max-width: 680px) {
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .form-label {
+    text-align: left;
+    padding-top: 0;
+  }
+
+  .result-file-bar,
+  .breakdown-wrap {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .result-file-label,
+  .breakdown-label {
+    text-align: left;
+    padding-top: 0;
+  }
+}

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;"
+  />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>串口通讯 - 子界面</title>
+  <link rel="icon" href="../../assets/icon.ico" />
+  <link rel="stylesheet" href="../../features/renderer/common.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="serial-app">
+    <!-- 左侧：串口配置面板 -->
+    <aside class="config-sidebar" id="configSidebar" aria-label="串口配置">
+      <div class="sidebar-title-row">
+        <div class="sidebar-title-left">
+          <h2 class="section-title">串口配置</h2>
+          <span class="port-status-dot" id="portStatusDot" title="串口未打开"></span>
+        </div>
+        <button
+          type="button"
+          class="sidebar-toggle-btn"
+          id="btnToggleConfig"
+          title="收起串口配置"
+          aria-label="收起串口配置"
+          aria-expanded="true"
+        >
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M10.2 3.6L5.8 8l4.4 4.4"
+              stroke="currentColor"
+              stroke-width="1.65"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <button
+        type="button"
+        class="collapsed-rail-label"
+        id="btnExpandConfigRail"
+        title="点击展开串口配置"
+        aria-label="展开串口配置"
+      >
+        串口配置
+      </button>
+
+      <div class="config-form">
+        <div class="config-field">
+          <div class="field-label-row">
+            <label class="field-label" for="selectPort">串口</label>
+            <button
+              type="button"
+              class="icon-refresh-btn"
+              id="btnRefreshPorts"
+              title="刷新可用串口列表"
+              aria-label="刷新串口"
+            >
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M13.2 8a5.2 5.2 0 1 1-1.26-3.4M13.2 2.8v2.6h-2.6"
+                  stroke="currentColor"
+                  stroke-width="1.45"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+          <div class="select-wrap">
+            <select id="selectPort" class="config-select" title="选择串口"></select>
+          </div>
+        </div>
+
+        <div class="config-field">
+          <label class="field-label" for="inputBaudRate">波特率</label>
+          <div class="combobox-wrap" id="baudCombobox">
+            <input
+              type="text"
+              id="inputBaudRate"
+              class="config-select combobox-input"
+              inputmode="numeric"
+              autocomplete="off"
+              spellcheck="false"
+              value="9600"
+              placeholder="选择或输入波特率"
+              title="可直接输入任意波特率，或点击右侧箭头选择常用档位"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="baudDropdownMenu"
+            />
+            <button
+              type="button"
+              id="btnBaudDropdown"
+              class="combobox-toggle"
+              tabindex="-1"
+              title="展开常用波特率列表"
+              aria-label="展开常用波特率列表"
+            ></button>
+            <div
+              id="baudDropdownMenu"
+              class="combobox-menu hidden"
+              role="listbox"
+              aria-label="常用波特率"
+            ></div>
+          </div>
+        </div>
+
+        <div class="config-field">
+          <label class="field-label" for="selectDataBits">数据位</label>
+          <div class="select-wrap">
+            <select id="selectDataBits" class="config-select">
+              <option value="8" selected>8</option>
+              <option value="7">7</option>
+              <option value="6">6</option>
+              <option value="5">5</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="config-field">
+          <label class="field-label" for="selectParity">校验位</label>
+          <div class="select-wrap">
+            <select id="selectParity" class="config-select">
+              <option value="none" selected>无校验</option>
+              <option value="odd">奇校验</option>
+              <option value="even">偶校验</option>
+              <option value="mark">标记校验</option>
+              <option value="space">空格校验</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="config-field">
+          <label class="field-label" for="selectStopBits">停止位</label>
+          <div class="select-wrap">
+            <select id="selectStopBits" class="config-select">
+              <option value="1" selected>1</option>
+              <option value="1.5">1.5</option>
+              <option value="2">2</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="config-field">
+          <label class="field-label" for="selectFlowControl">流控</label>
+          <div class="select-wrap">
+            <select id="selectFlowControl" class="config-select">
+              <option value="none" selected>无流控</option>
+              <option value="hardware">硬件流控 (RTS/CTS)</option>
+              <option value="software">软件流控 (XON/XOFF)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="config-field">
+          <label class="field-label" for="inputFrameGap">分包超时 (ms)</label>
+          <div class="gap-input-wrap">
+            <input
+              type="number"
+              id="inputFrameGap"
+              class="config-select gap-input"
+              value="20"
+              min="0"
+              max="5000"
+              step="5"
+              title="将间隔不超过该毫秒数的连续接收字节合并为一帧（0 表示实时直出不分包）"
+            />
+            <span class="gap-unit">ms</span>
+          </div>
+        </div>
+
+        <button type="button" class="open-port-btn" id="btnTogglePort">打开串口</button>
+      </div>
+    </aside>
+
+    <!-- 右侧：数据接收/监控区 + 发送数据区 -->
+    <main class="serial-main" id="serialMain">
+      <!-- 上半区：数据 -->
+      <section class="receive-section" id="receiveSection" aria-label="数据收发显示">
+        <div class="section-header">
+          <h2 class="section-title">数据</h2>
+          <div class="header-controls">
+            <label class="check-item">
+              <input type="checkbox" id="chkHexDisplay" checked />
+              <span>HEX 显示</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkShowRx" checked />
+              <span>显示接收</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkShowTx" checked />
+              <span>显示发送</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkShowRxTx" checked />
+              <span>显示 RX/TX</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkShowTime" checked />
+              <span>显示时间</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkRxNewline" checked />
+              <span>接收换行</span>
+            </label>
+            <button type="button" class="toolbar-btn" id="btnExportData">导出数据</button>
+            <button type="button" class="toolbar-btn" id="btnClearReceive">清空接收</button>
+          </div>
+        </div>
+
+        <div class="data-box">
+          <textarea
+            id="dataDisplay"
+            class="data-textarea"
+            spellcheck="false"
+            autocomplete="off"
+            placeholder="接收和发送的数据会显示在这里，也可以直接编辑"
+          ></textarea>
+        </div>
+      </section>
+
+      <!-- 上下可拖拽分隔条 -->
+      <div
+        class="h-splitter"
+        id="hSplitter"
+        role="separator"
+        aria-orientation="horizontal"
+        title="上下拖动调节数据区与发送区高度（双击恢复默认）"
+      >
+        <span class="h-splitter-grip"></span>
+      </div>
+
+      <!-- 下半区：发送数据 -->
+      <section class="send-section" id="sendSection" aria-label="发送数据">
+        <div class="section-header send-header">
+          <h2 class="section-title">发送数据</h2>
+          <div class="header-controls">
+            <label class="check-item">
+              <input type="checkbox" id="chkHexSend" checked />
+              <span>HEX 发送</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkAppendCrlf" />
+              <span>追加 CRLF</span>
+            </label>
+            <button type="button" class="toolbar-btn" id="btnClearSend">清空发送</button>
+          </div>
+        </div>
+
+        <div class="send-tabs" role="tablist" aria-label="发送模式切换">
+          <button
+            type="button"
+            class="send-tab"
+            id="tabMultiline"
+            data-tab="multiline"
+            role="tab"
+            aria-selected="false"
+          >
+            多行发送
+          </button>
+          <button
+            type="button"
+            class="send-tab active"
+            id="tabList"
+            data-tab="list"
+            role="tab"
+            aria-selected="true"
+          >
+            列表发送
+          </button>
+        </div>
+
+        <!-- 列表发送面板 -->
+        <div class="send-panel" id="panelList" role="tabpanel" aria-labelledby="tabList">
+          <div class="send-list-box" id="sendListBox">
+            <div class="send-list" id="sendList" role="listbox" aria-label="预设发送条目"></div>
+          </div>
+
+          <div class="send-actions-col">
+            <textarea
+              id="listItemInput"
+              class="list-item-input"
+              rows="2"
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="输入发送数据（支持多行，每行新建一条）"
+            ></textarea>
+            <button type="button" class="side-action-btn primary-soft" id="btnAddItem">新建条目</button>
+            <button type="button" class="side-action-btn primary-soft" id="btnDeleteItem">删除选中</button>
+            <button type="button" class="side-action-btn send-trigger is-muted" id="btnSendSelected">单次发送选中</button>
+
+            <div class="interval-row">
+              <label class="interval-label" for="cycleIntervalList">循环间隔</label>
+              <div class="interval-spinbox">
+                <input
+                  type="number"
+                  id="cycleIntervalList"
+                  class="interval-input"
+                  value="1000"
+                  min="10"
+                  max="3600000"
+                  step="100"
+                />
+                <span class="interval-unit">ms</span>
+                <div class="spin-arrows">
+                  <button type="button" class="spin-btn" data-spin="up" data-target="list" title="增加 100ms" aria-label="增加循环间隔">▲</button>
+                  <button type="button" class="spin-btn" data-spin="down" data-target="list" title="减少 100ms" aria-label="减少循环间隔">▼</button>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="side-action-btn send-trigger is-muted" id="btnCycleSelected">循环发送选中</button>
+          </div>
+        </div>
+
+        <!-- 多行发送面板 -->
+        <div class="send-panel hidden" id="panelMultiline" role="tabpanel" aria-labelledby="tabMultiline">
+          <div class="multiline-box">
+            <textarea
+              id="multilineSendInput"
+              class="send-textarea"
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="输入要发送的数据（HEX 模式支持空格/换行分隔字节）"
+            ></textarea>
+          </div>
+
+          <div class="send-actions-col">
+            <button type="button" class="side-action-btn send-trigger is-muted" id="btnSendMultiline">单次发送</button>
+
+            <div class="interval-row">
+              <label class="interval-label" for="cycleIntervalMulti">循环间隔</label>
+              <div class="interval-spinbox">
+                <input
+                  type="number"
+                  id="cycleIntervalMulti"
+                  class="interval-input"
+                  value="1000"
+                  min="10"
+                  max="3600000"
+                  step="100"
+                />
+                <span class="interval-unit">ms</span>
+                <div class="spin-arrows">
+                  <button type="button" class="spin-btn" data-spin="up" data-target="multi" title="增加 100ms" aria-label="增加循环间隔">▲</button>
+                  <button type="button" class="spin-btn" data-spin="down" data-target="multi" title="减少 100ms" aria-label="减少循环间隔">▼</button>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="side-action-btn send-trigger is-muted" id="btnCycleMultiline">循环发送</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 通用渲染层功能 -->
+  <script src="../../features/renderer/theme.js"></script>
+  <script src="../../features/renderer/toast.js"></script>
+  <script src="../../features/renderer/storage.js"></script>
+  <script src="../../features/renderer/format.js"></script>
+  <!-- 串口通讯子界面特有功能 -->
+  <script src="./serial-feature.js"></script>
+  <script src="./renderer.js"></script>
+</body>
+</html>
